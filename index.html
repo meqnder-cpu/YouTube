@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>YouTube</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+}
+
+/* Top bar */
+.topbar {
+    display: flex;
+    align-items: center;
+    background: #202020;
+    padding: 10px 16px;
+    border-bottom: 1px solid #303030;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo-wrapper {
+    display: flex;
+    align-items: center;
+    margin-right: 16px;
+}
+
+/* YouTube logo (your version scaled) */
+#youtube-logo {
+  position: relative;
+  background-color: #ff0000;
+  width: 40px;
+  height: 24px;
+  border-radius: 4px / 10px;
+}
+
+#youtube-logo:before {
+  content: "";
+  position: absolute;
+  background-color: #ff0000;
+  z-index: -1;
+  width: 35px;
+  height: 27px;
+  border-radius: 20px / 3px;
+  left: 2.5px;
+  bottom: -1.5px;
+}
+
+#youtube-logo:after {
+  content: "";
+  position: absolute;
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent #fff;
+  left: 15px;
+  bottom: 6px;
+}
+
+.logo-text {
+    margin-left: 8px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* Search */
+.search {
+    flex: 1;
+}
+
+.search input {
+    width: 60%;
+    padding: 8px;
+    background: #121212;
+    border: 1px solid #303030;
+    color: white;
+}
+
+.profile {
+    width: 30px;
+    height: 30px;
+    background: #444;
+    border-radius: 50%;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    background: #181818;
+    position: fixed;
+    top: 50px;
+    bottom: 0;
+    padding: 10px 0;
+    border-right: 1px solid #303030;
+    overflow-y: auto;
+}
+
+.sidebar div {
+    padding: 10px 20px;
+    color: #ccc;
+    cursor: pointer;
+}
+
+.sidebar div:hover {
+    background: #303030;
+    color: white;
+}
+
+.dead {
+    opacity: 0.5;
+}
+
+/* Content */
+.content {
+    margin-left: 220px;
+    padding: 20px;
+}
+
+h2 {
+    font-size: 18px;
+    color: #aaa;
+}
+
+/* Grid */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.video {
+    cursor: pointer;
+}
+
+.thumbnail {
+    width: 100%;
+    height: 160px;
+    background: #2a2a2a;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    font-size: 12px;
+}
+
+.video-info {
+    display: flex;
+    margin-top: 8px;
+}
+
+.channel {
+    width: 36px;
+    height: 36px;
+    background: #444;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.text {
+    font-size: 14px;
+}
+
+.title {
+    font-weight: bold;
+}
+
+.meta {
+    color: #888;
+    font-size: 12px;
+}
+
+/* Fake player */
+.player {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.player-box {
+    width: 60%;
+    height: 50%;
+    background: #111;
+    border: 1px solid #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #888;
+}
+
+.error-text {
+    margin-top: 15px;
+    color: #999;
+    font-size: 14px;
+}
+
+button {
+    margin-top: 20px;
+    padding: 8px 16px;
+    background: #303030;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #444;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="logo-wrapper">
+        <div id="youtube-logo"></div>
+        <div class="logo-text">YouTube</div>
+    </div>
+
+    <div class="search">
+        <input placeholder="Search (currently unavailable)">
+    </div>
+
+    <div class="profile"></div>
+</div>
+
+<div class="sidebar">
+    <div>Home</div>
+    <div>Trending</div>
+    <div>Subscriptions</div>
+    <div class="dead">Library</div>
+    <div>History</div>
+    <div class="dead">Watch Later</div>
+    <div class="dead">Liked Videos</div>
+</div>
+
+<div class="content">
+    <h2>Recommended (archived)</h2>
+    <div class="video-grid" id="grid"></div>
+</div>
+
+<!-- Fake player -->
+<div class="player" id="player">
+    <div class="player-box">Video failed to load</div>
+    <div class="error-text">An error occurred. Please try again later.</div>
+    <button onclick="closeVideo()">Go Back</button>
+</div>
+
+<script>
+function openVideo() {
+    document.getElementById("player").style.display = "flex";
+}
+
+function closeVideo() {
+    document.getElementById("player").style.display = "none";
+}
+
+const titles = [
+    "How to fix your PC (2012)",
+    "Top 10 deleted videos",
+    "This video is unavailable",
+    "Last upload (archived)",
+    "DO NOT OPEN THIS FILE",
+    "Recovered footage",
+    "Account terminated",
+    "Old livestream recording",
+    "System error log",
+    "Final video before shutdown"
+];
+
+const states = [
+    "Preview unavailable",
+    "File missing",
+    "Error loading",
+    "Offline",
+    "Data corrupted",
+    "No signal"
+];
+
+const grid = document.getElementById("grid");
+
+for (let i = 0; i < 60; i++) {
+    let video = document.createElement("div");
+    video.className = "video";
+    video.onclick = openVideo;
+
+    let title = titles[Math.floor(Math.random() * titles.length)];
+    let state = states[Math.floor(Math.random() * states.length)];
+
+    video.innerHTML = `
+        <div class="thumbnail">${state}</div>
+        <div class="video-info">
+            <div class="channel"></div>
+            <div class="text">
+                <div class="title">${title}</div>
+                <div class="meta">Unavailable • ${Math.floor(Math.random()*12)+1} years ago</div>
+            </div>
+        </div>
+    `;
+
+    grid.appendChild(video);
+}
+</script>
+
+</body>
+</html>
